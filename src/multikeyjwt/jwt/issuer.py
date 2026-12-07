@@ -4,6 +4,7 @@ from typing import Optional, Any, Dict, cast, ClassVar
 from dataclasses import dataclass, field
 from pathlib import Path
 import functools
+import logging
 
 import pendulum
 from libadvian.binpackers import ensure_utf8
@@ -13,8 +14,10 @@ from cryptography.hazmat.primitives.asymmetric import rsa, ec
 from cryptography.hazmat.backends import default_backend
 
 
-from .common import JWTIssuerConfig
+from .common import EC_KEY_WARNING, JWTIssuerConfig
 from ..config import ENVCONFIG, Secret
+
+LOGGER = logging.getLogger(__name__)
 
 
 @dataclass
@@ -41,6 +44,8 @@ class Issuer:
                 key = serialization.load_pem_private_key(fpntr.read(), password=passphrase, backend=default_backend())
                 if not isinstance(key, (rsa.RSAPrivateKey, ec.EllipticCurvePrivateKey)):
                     raise ValueError("{} is not RSAPrivateKey or EllipticCurvePrivateKey".format(self.privkeypath))
+                if isinstance(key, ec.EllipticCurvePrivateKey):
+                    LOGGER.warning("Loaded an EC signing key. %s", EC_KEY_WARNING)
                 self._privkey = key
         else:
             raise ValueError("No private key, cannot issue")

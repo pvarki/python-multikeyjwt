@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from ..config import ENVCONFIG
 
 JWT_DEFAULT_LIFETIME = 60 * 60 * 2  # 2 hours in seconds
+EC_KEY_WARNING = "EC signatures are vulnerable to quantum attacks. Plan to migrate to ML-DSA per NSA CNSA 2.0 guidance."
 
 
 @dataclass
