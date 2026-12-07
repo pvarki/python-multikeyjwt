@@ -9,13 +9,15 @@ from libadvian.binpackers import ensure_utf8
 from cryptography.hazmat.primitives.asymmetric import rsa, ec
 from cryptography.hazmat.primitives import serialization
 
+from .jwt.common import EC_KEY_WARNING
+
 
 LOGGER = logging.getLogger(__name__)
 KPTYPE = rsa.RSAPrivateKey | ec.EllipticCurvePrivateKey
 
 
 def generate_keypair(
-    keyname: Path, password: Union[str, bytes, None], ktype: str = "SECP256R1", ksize: int = 4096
+    keyname: Path, password: Union[str, bytes, None], ktype: str = "RSA", ksize: int = 4096
 ) -> Tuple[Path, Path]:
     """Generate a keypair, give the path name of the .key -file and password, returns paths of
     .key and .pub"""
@@ -27,6 +29,7 @@ def generate_keypair(
         LOGGER.info("Generating {} keypair of size {}, this will take a moment".format(ktype, ksize))
         ckp = rsa.generate_private_key(public_exponent=65537, key_size=ksize)
     elif ktype in ("SECP256R1",):
+        LOGGER.warning("Generating an EC key. %s", EC_KEY_WARNING)
         LOGGER.info("Generating {} keypair".format(ktype))
         ckp = ec.generate_private_key(getattr(ec, ktype)())
     else:

@@ -16,7 +16,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa, ec
 from cryptography.hazmat.backends import default_backend
 
 
-from .common import JWTVerifierConfig
+from .common import EC_KEY_WARNING, JWTVerifierConfig
 from ..config import ENVCONFIG
 
 LOGGER = logging.getLogger(__name__)
@@ -69,6 +69,8 @@ class Verifier:
         if not isinstance(key, (rsa.RSAPublicKey, ec.EllipticCurvePublicKey)):
             LOGGER.warning("{} is not RSAPublicKey or EllipticCurvePublicKey, skipping".format(fpth))
             return
+        if isinstance(key, ec.EllipticCurvePublicKey):
+            LOGGER.warning("Loaded an EC verification key. %s", EC_KEY_WARNING)
         self.pubkeys.append(key)
 
     def load_key_from_url(self, url: str, timeout: float = 2.0, ssl_ctx: Optional[ssl.SSLContext] = None) -> None:

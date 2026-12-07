@@ -60,7 +60,16 @@ Creating signing keys
 
     multikeyjwt genkey ./jwtsign.key
 
-see --help for more info
+The CLI and Python key generator default to RSA-4096. EC keys remain supported and
+log a warning when generated or loaded for signing or verification.
+
+RSA and EC are both vulnerable to quantum attacks. The
+`NSA advisory on transitioning to post-quantum cryptography
+<https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/>`_
+calls for adopting CNSA 2.0, which uses ML-DSA for digital signatures.
+
+TODO: Add ML-DSA support as soon as PyJWT ships it in a release.
+Track upstream progress in `PyJWT PR #1256 <https://github.com/jpadilla/pyjwt/pull/1256>`_.
 
 Docker
 ------
